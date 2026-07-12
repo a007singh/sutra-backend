@@ -1,0 +1,39 @@
+# Keep the image lean and — critically — keep SECRETS and the local virtualenv OUT.
+# .dockerignore excludes these from the Docker build context so they never enter the image.
+
+# NEVER ship secrets into an image
+.env
+.env.*
+*.pem
+*.key
+
+# Local virtualenv — huge and platform-specific (Windows venv won't work in Linux container)
+.venv/
+venv/
+env/
+ENV/
+
+# Python caches / build junk
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# VCS + editor
+.git/
+.gitignore
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Docker files themselves (don't need them inside the image)
+Dockerfile
+.dockerignore
+
+# Deploy/build byproducts
+*.zip
+scheduled_sync_lambda.zip
+scheduled_sync_lambda/

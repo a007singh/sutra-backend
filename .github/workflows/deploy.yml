@@ -1,0 +1,72 @@
+# .github/workflows/deploy.yml
+# =============================================================================
+# CI/CD for the Sutra backend → Amazon ECS Express Mode.
+# On push to main: build the Docker image, push to ECR, deploy to Express Mode.
+#
+# Auth: uses GitHub OIDC (no AWS keys stored in the repo). The workflow assumes an
+# IAM role via OIDC; credentials are short-lived and expire after the run.
+#
+# SETUP REQUIRED before this runs (see RUNBOOK_ECS_EXPRESS.md):
+#   1. An ECR repository (e.g. "sutra-backend")
+#   2. The GitHub OIDC provider + a role GitHub can assume (github-actions-ecs-role)
+#   3. The ECS Express service created once (this workflow updates it thereafter),
+#      OR use the AWS "Deploy Express Service" action to create/update.
+#   4. Repository VARIABLES + the OIDC role ARN set in GitHub settings (see below).
+
+name: Deploy backend to ECS Express Mode
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}          # allows manual runs from the Actions tab
+
+# OIDC needs these permissions
+permissions:
+  id-token: write                # required for OIDC auth to AWS
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: sutra-backend          # your ECR repo name
+  ECS_SERVICE_NAME: sutra-backend        # your Express Mode service name
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Authenticate to AWS via OIDC (no stored secrets). The role ARN comes from
+      # a GitHub repository variable you set (AWS_GHA_ROLE_ARN).
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_GHA_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Build the image and push two tags: the git SHA (immutable) and "latest".
+      - name: Build and push image to ECR
+        id: build
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          IMAGE_URI="$REGISTRY/${ECR_REPOSITORY}:${IMAGE_TAG}"
+          docker build -t "$IMAGE_URI" -t "$REGISTRY/${ECR_REPOSITORY}:latest" .
+          docker push "$IMAGE_URI"
+          docker push "$REGISTRY/${ECR_REPOSITORY}:latest"
+          echo "image_uri=$IMAGE_URI" >> "$GITHUB_OUTPUT"
+
+      # Deploy to ECS Express Mode using AWS's purpose-built action.
+      # This updates the existing Express service to the new image.
+      - name: Deploy to ECS Express Mode
+        uses: aws-actions/amazon-ecs-deploy-express-service@v1
+        with:
+          service-name: ${{ env.ECS_SERVICE_NAME }}
+          image: ${{ steps.build.outputs.image_uri }}
+          region: ${{ env.AWS_REGION }}
