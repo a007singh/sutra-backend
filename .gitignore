@@ -1,0 +1,32 @@
+# ── SECRETS: never commit ─────────────────────────────────────────────────────
+.env
+.env.*
+*.pem
+*.key
+
+# ── Local virtualenv ──────────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Python caches / build junk ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Node (frontend build tooling, if colocated) ───────────────────────────────
+node_modules/
+
+# ── Editor / OS ───────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# ── Deploy byproducts ─────────────────────────────────────────────────────────
+*.zip
+scheduled_sync_lambda/

@@ -1,0 +1,61 @@
+# apprunner.yaml — App Runner source-based build config for the Sutra backend
+# =============================================================================
+# Place at the ROOT of your backend repo (same folder as app/ and brain_*.py).
+# App Runner builds + runs from source in the cloud — no local Docker needed.
+
+version: 1.0
+runtime: python312
+
+build:
+  commands:
+    build:
+      - pip3 install -r requirements.txt
+
+run:
+  runtime-version: 3.12
+  # Python 3.11+ revised build discards build-phase site-packages (only /app is
+  # copied to the run image), so we install AGAIN in pre-run so deps persist.
+  pre-run:
+    - pip3 install -r requirements.txt
+  command: python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8009
+  network:
+    port: 8009
+  env:
+    # ── NON-SECRET config only. This file IS committed to your repo. ──────────
+    # SECRETS are set as App Runner service env vars in the console — see the list
+    # in SECRETS_AND_ENV.md. Do NOT put any secret value in this file.
+    - name: AWS_REGION
+      value: "us-east-1"
+    - name: AGENTCORE_MEMORY_ENABLED
+      value: "false"
+    - name: AGENTCORE_MEMORY_REGION
+      value: "us-east-1"
+    - name: AGENTFLOW_GATEWAY_URL
+      value: "https://agentflow-gateway-itkmgzlqui.gateway.bedrock-agentcore.us-east-1.amazonaws.com/mcp"
+    - name: AGENTFLOW_MCP_TOKEN_URL
+      value: "https://agentflow-221420.auth.us-east-1.amazoncognito.com/oauth2/token"
+    - name: AGENTFLOW_MCP_SCOPE
+      value: "agentflow-gateway/invoke"
+    - name: SUTRA_BASE_URL
+      value: "http://localhost:8009"
+    - name: SMTP_HOST
+      value: "smtp.gmail.com"
+    - name: SMTP_PORT
+      value: "587"
+    - name: SMTP_FROM
+      value: "Sutra Platform <aws.vicky.singh@gmail.com>"
+    - name: GMAIL_SENDER_EMAIL
+      value: "aws.vicky.singh@gmail.com"
+    - name: BRAIN_KB_LAMBDA
+      value: "sutra-brain-kb-mcp"
+    - name: BRAIN_ENRICH_MODEL
+      value: "us.amazon.nova-lite-v1:0"
+    - name: BRAIN_ANSWER_MODEL
+      value: "us.amazon.nova-pro-v1:0"
+    - name: BRAIN_SYNC_ENABLED
+      value: "false"
+    - name: BRAIN_SYNC_INTERVAL
+      value: "3600"
+    # OPENAI_LOG is non-secret (log level) — include only if your app needs it:
+    # - name: OPENAI_LOG
+    #   value: "info"

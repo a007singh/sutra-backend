@@ -1,0 +1,23 @@
+{
+  "gateway_id": "agentflow-gateway-itkmgzlqui",
+  "gateway_url": "https://agentflow-gateway-itkmgzlqui.gateway.bedrock-agentcore.us-east-1.amazonaws.com/mcp",
+  "target_id": "CELFMQHKVB",
+  "region": "us-east-1",
+  "cognito": {
+    "pool_id": "us-east-1_A4FNyQStT",
+    "pool_arn": "arn:aws:cognito-idp:us-east-1:985317221420:userpool/us-east-1_A4FNyQStT",
+    "client_id": "453v2m4nr3jj69lpi1srria3vr",
+    "client_secret": "bdv7h46qv01sfj26pfuqbkn6r0lkl2gt6dniv0q7855r031j60l",
+    "token_url": "https://agentflow-221420.auth.us-east-1.amazoncognito.com/oauth2/token",
+    "discovery_url": "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_A4FNyQStT/.well-known/openid-configuration",
+    "domain_prefix": "agentflow-221420",
+    "scope": "agentflow-gateway/invoke"
+  },
+  "targets": {
+    "invoice": {
+      "target_id": "VKOEND0X7K",
+      "lambda_arn": "arn:aws:lambda:us-east-1:985317221420:function:agentflow-invoice-mcp",
+      "tool_count": 9
+    }
+  }
+}

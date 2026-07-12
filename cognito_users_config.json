@@ -1,0 +1,8 @@
+{
+  "region": "us-east-1",
+  "user_pool_id": "us-east-1_lN9xArlrH",
+  "app_client_id": "1u8tqiv4vqtt8p7fok4akil89o",
+  "hosted_domain": "https://sutra-login.auth.us-east-1.amazoncognito.com",
+  "issuer": "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_lN9xArlrH",
+  "jwks_uri": "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_lN9xArlrH/.well-known/jwks.json"
+}
