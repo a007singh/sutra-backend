@@ -17,12 +17,21 @@ from app.routers.agent_performance import router as agent_performance_router
 from app.routers.second_brain import router as second_brain_router
 from app.routers.brain_connectors_router import router as brain_connectors_router
 from brain_sync_scheduler import start_scheduler, stop_scheduler       # ← NEW (auto-sync)
+import os
+
+# Comma-separated list of allowed origins. Local dev default keeps localhost working.
+_default_origins = "http://localhost:5173"
+_allowed = os.environ.get("CORS_ALLOW_ORIGINS", _default_origins)
+ALLOWED_ORIGINS = [o.strip() for o in _allowed.split(",") if o.strip()]
 
 app = FastAPI(title="Agent Platform API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # Vite dev server
+    allow_origins=[
+        "http://localhost:5173",
+        "https://d24m9fdrzya7xz.cloudfront.net",   # your CloudFront domain
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
